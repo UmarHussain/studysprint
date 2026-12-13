@@ -39,3 +39,23 @@ Learners can study a complete round, save each grade and see a basic completion 
 ## Delivery constraints
 
 Follow the frozen StudySprint MVP specification and its exclusions. Work one ticket at a time with an approved plan before coding. Obtain approval for packages, Git changes to history, pushes and deployments. Use the frontend-design skill for UI work. Keep controls labelled and focus visible. Write tests before logic, prioritizing applicable mandatory tests. Test observable behaviour with Vitest using pure TypeScript and mocked database dependencies for operations where appropriate. Unit tests require no live credentials. Never delete or weaken tests to make them pass. Run npm test, npm run lint and npm run build.
+
+## Implementation Notes
+
+`8c9c49f` added `app/decks/[id]/study/page.tsx`, `components/study.tsx` and `lib/study.ts`. The reducer fixes a queue by stable box sort over chronological cards. Confirmed outcomes determine position. Ticket 05 extended the initial completion message.
+
+## Significant Technical Decisions
+
+`app/study-actions.ts` computes grades through `lib/server/leitner.ts`. A conditional update must return the expected ID and result before progression. Confirmed failure permits manual retry. Conflict or uncertainty discards progress, refreshes data and offers a fresh start because matching values cannot prove authorship. See ADR 004.
+
+## Verification Results
+
+Historical suite size: 93. `tests/study-rules.test.ts` covers mandatory cases 1–4. `tests/study-save.test.ts`, `tests/study-page.test.tsx` and `tests/study-ui.test.tsx` exercise writes, ordering and recovery. Ticket 05’s local Supabase run reproduced a stale grade across two tabs and verified refresh and restart.
+
+## Known Limitations
+
+An unchanged box or a change away and back can evade detection. There is no exactly-once guarantee. Refresh loses temporary progress while saved boxes persist.
+
+## Acceptance Criteria Status
+
+6/6 recorded complete. Confirmed failures and uncertain responses have automated coverage. The live conflict exercise was a separate check.
