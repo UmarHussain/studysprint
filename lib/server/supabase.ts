@@ -1,4 +1,5 @@
 import "server-only";
+import type { Card } from "./cards";
 import { createClient } from "@supabase/supabase-js";
 import type { DeckRequest } from "./decks";
 
@@ -39,6 +40,41 @@ export async function readDecks() {
     if (error) throw new Error("Read failed.");
     if (!data.length) return rows;
     rows.push(...data);
+    cursor = data[data.length - 1].id;
+  }
+}
+export async function insertCard(card: Card) {
+  const client = database();
+  const { error, status } = await client.from("cards").insert(card);
+  if (!error) return;
+  if (!status || status >= 500 || status === 408) return "uncertain" as const;
+  if (error.code === "23503") return "missing" as const;
+  if (error.code !== "23505") throw new Error("Insert failed.");
+
+  const { data, error: lookupError } = await client.from("cards")
+    .select("deck_id,front,back").eq("id", card.id).single();
+  if (lookupError) return "uncertain" as const;
+  if (data.deck_id !== card.deck_id || data.front !== card.front || data.back !== card.back) {
+    return "conflict" as const;
+  }
+}
+
+export async function readDeck(id: string) {
+  const client = database();
+  const { data: deck, error } = await client.from("decks").select("id,name").eq("id", id).maybeSingle();
+  if (error) throw new Error("Deck read failed.");
+  if (!deck) return null;
+
+  const cards = [];
+  let cursor: string | undefined;
+  for (;;) {
+    const query = client.from("cards").select("id,deck_id,front,back,box,created_at")
+      .eq("deck_id", id).order("id").limit(500);
+    if (cursor) query.gt("id", cursor);
+    const { data, error } = await query;
+    if (error) throw new Error("Card read failed.");
+    if (!data.length) return { ...deck, cards };
+    cards.push(...data);
     cursor = data[data.length - 1].id;
   }
 }
