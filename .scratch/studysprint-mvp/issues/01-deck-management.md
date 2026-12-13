@@ -34,3 +34,23 @@ Visitors can create a deck inline and see it in the shared list after refreshing
 ## Delivery constraints
 
 Follow the frozen StudySprint MVP specification and its exclusions. Work one ticket at a time with an approved plan before coding. Obtain approval for packages, Git changes to history, pushes and deployments. Use the frontend-design skill for UI work. Keep controls labelled and focus visible. Write tests before logic, prioritizing applicable mandatory tests. Test observable behaviour with Vitest using pure TypeScript and mocked database dependencies for operations where appropriate. Unit tests require no live credentials. Never delete or weaken tests to make them pass. Run npm test, npm run lint and npm run build.
+
+## Implementation Notes
+
+`7d2f17d` introduced the App Router homepage, inline deck creation, shared validation, server operations and `supabase/schema.sql`. `app/page.tsx` loads names and counts. `lib/server/decks.ts` sorts UTC timestamp strings newest first, retaining sub-millisecond precision and ascending ID ties.
+
+## Significant Technical Decisions
+
+The SQL retains UUID defaults. `components/deck-form.tsx` supplies a temporary request UUID so retries can recover a saved deck while allowing duplicate names. `lib/server/supabase.ts` pages by ID to avoid API truncation and confines privileged access to the server. See ADRs 001–003.
+
+## Verification Results
+
+Historical suite size: 27. `tests/validation.test.ts`, `tests/operations.test.ts`, `tests/form.test.tsx` and `tests/supabase.test.ts` cover boundaries, ordering, retries and pagination. The later Ticket 05 local build smoke test used real Supabase for deck validation and creation.
+
+## Known Limitations
+
+All visitors share data without authentication. Reload loses the form’s retry reference. Schema inspection alone cannot confirm live grants or policies.
+
+## Acceptance Criteria Status
+
+5/5 recorded complete in the original checklist. This review did not repeat the live permissions audit.

@@ -32,3 +32,23 @@ Visitors can open a deck, add plain-text flashcards and review its saved content
 ## Delivery constraints
 
 Follow the frozen StudySprint MVP specification and its exclusions. Work one ticket at a time with an approved plan before coding. Obtain approval for packages, Git changes to history, pushes and deployments. Use the frontend-design skill for UI work. Keep controls labelled and focus visible. Write tests before logic, prioritizing applicable mandatory tests. Test observable behaviour with Vitest using pure TypeScript and mocked database dependencies for operations where appropriate. Unit tests require no live credentials. Never delete or weaken tests to make them pass. Run npm test, npm run lint and npm run build.
+
+## Implementation Notes
+
+`41b96c5` added `app/decks/[id]/page.tsx`, `components/card-form.tsx` and `lib/server/cards.ts`. The page shows the selected deck’s cards oldest first, with ID ties, and disables study when empty. `app/actions.ts` revalidates both count displays after confirmed creation.
+
+## Significant Technical Decisions
+
+`lib/validation/card.ts` trims both fields and counts Unicode code points on client and server. New cards start in box 1. Retry matching excludes the mutable box so a later grade cannot invalidate the original insert. See ADRs 001 and 002.
+
+## Verification Results
+
+Historical suite size: 56. `tests/card-validation.test.ts` covers mandatory cases 5–6. `tests/card-server.test.ts`, `tests/card-page.test.tsx` and `tests/card-form.test.tsx` cover isolation, counts, empty guidance, validation and retries. Ticket 05’s local Supabase run added three cards after checking empty guidance and required fields.
+
+## Known Limitations
+
+Cards are public plain text. No editing or deletion is available. Complete decks load into memory.
+
+## Acceptance Criteria Status
+
+4/4 recorded complete. The current suite covers selected-deck filtering with mocked data. No separate live two-deck isolation run is claimed here.
