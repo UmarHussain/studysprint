@@ -78,3 +78,16 @@ export async function readDeck(id: string) {
     cursor = data[data.length - 1].id;
   }
 }
+
+// Expected-box matching cannot guarantee exactly-once grading. A concurrent write
+// may leave the box unchanged or move it away and back before this update.
+export async function updateBox(deckId: string, cardId: string, expected: number, box: number) {
+  const { data, error, status } = await database().from("cards").update({ box })
+    .eq("deck_id", deckId).eq("id", cardId).eq("box", expected)
+    .select("id,box").maybeSingle();
+  if (error) {
+    return status >= 400 && status < 500 && status !== 408 ? "failed" as const : "uncertain" as const;
+  }
+  if (!data) return "conflict" as const;
+  return data.id === cardId && data.box === box ? "saved" as const : "uncertain" as const;
+}

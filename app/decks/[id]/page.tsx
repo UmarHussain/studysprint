@@ -27,7 +27,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <h1 className="mt-6 text-4xl font-bold tracking-tight wrap-anywhere sm:text-5xl">{deck.name}</h1>
       <div className="mt-3 flex items-center justify-between text-muted">
         <span>{deck.count} {deck.count === 1 ? "card" : "cards"}</span>
-        <button disabled className="cursor-not-allowed rounded-lg border border-line px-5 py-2">Study</button>
+        {deck.count ? (
+          <Link href={"/decks/" + deck.id + "/study"} prefetch={false}
+            className="rounded-lg bg-accent px-5 py-2 font-semibold text-white hover:brightness-90">Study</Link>
+        ) : (
+          <button disabled className="cursor-not-allowed rounded-lg border border-line px-5 py-2">Study</button>
+        )}
       </div>
       <CardForm key={deck.id} save={saveCard.bind(null, { deckId: deck.id })} />
       {!deck.count ? (
