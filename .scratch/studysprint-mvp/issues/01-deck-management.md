@@ -1,7 +1,7 @@
 # 01: Application foundation and deck management
 
 Status: ready-for-agent
-Implementation status: Not started
+Implementation status: Completed
 Blocked by: None (can start immediately)
 User stories: 1, 2, 3, 4, 10, 11, 12, 31
 
@@ -19,11 +19,11 @@ Visitors can create a deck inline and see it in the shared list after refreshing
 
 ## Acceptance criteria
 
-- [ ] The homepage supports empty and populated lists. Show names and accurate card counts, newest decks first with ID breaking creation-time ties.
-- [ ] Trim on client and server, reject blank or overlong names inline and allow intentional duplicates.
-- [ ] Block repeated submission while saving. Preserve input and show a clear error on failure. Allow manual retry after confirmed failure.
-- [ ] Verify both tables, constraints, RLS and lack of public policies. Browser code has no database access or secret key.
-- [ ] Saved decks persist across refresh. The form works on mobile and by keyboard.
+- [x] The homepage supports empty and populated lists. Show names and accurate card counts, newest decks first with ID breaking creation-time ties.
+- [x] Trim on client and server, reject blank or overlong names inline and allow intentional duplicates.
+- [x] Block repeated submission while saving. Preserve input and show a clear error on failure. Allow manual retry after confirmed failure.
+- [x] Verify both tables, constraints, RLS and lack of public policies. Browser code has no database access or secret key.
+- [x] Saved decks persist across refresh. The form works on mobile and by keyboard.
 
 ## Required tests
 
