@@ -1,7 +1,7 @@
 # 03: Card creation and deck details
 
 Status: ready-for-agent
-Implementation status: Not started
+Implementation status: Completed
 Blocked by: 01
 User stories: 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 31
 
@@ -17,15 +17,15 @@ Visitors can open a deck, add plain-text flashcards and review its saved content
 
 ## Acceptance criteria
 
-- [ ] Show cards oldest first with ID breaking creation-time ties. Empty decks invite card creation and disable study.
-- [ ] New cards belong to the selected deck, start in box 1 and survive refresh. Intentional duplicates are accepted.
-- [ ] Reject blank or overlong fields inline. Preserve both inputs on failure, block pending double submissions and allow manual retry after confirmed failure.
-- [ ] Both counts reflect saved cards. The form supports mobile and keyboard use.
+- [x] Show cards oldest first with ID breaking creation-time ties. Empty decks invite card creation and disable study.
+- [x] New cards belong to the selected deck, start in box 1 and survive refresh. Intentional duplicates are accepted.
+- [x] Reject blank or overlong fields inline. Preserve both inputs on failure, block pending double submissions and allow manual retry after confirmed failure.
+- [x] Both counts reflect saved cards. The form supports mobile and keyboard use.
 
 ## Required tests
 
-- [ ] Mandatory test 5. A card with an empty front is rejected with "Front is required".
-- [ ] Mandatory test 6. A card with a 201-character back is rejected.
+- [x] Mandatory test 5. A card with an empty front is rejected with "Front is required".
+- [x] Mandatory test 6. A card with a 201-character back is rejected.
 - Test both fields for empty, whitespace-only, trimmed, 1-, 200- and 201-character values. Verify server rejection, deck association, initial box, intentional duplicates, pending submissions, failure and retry, ordering and counts.
 - Smoke-test empty guidance, inline errors, creation, refresh and isolation across two decks using actual Supabase. Check mobile layout and keyboard focus.
 

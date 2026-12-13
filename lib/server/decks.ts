@@ -1,3 +1,4 @@
+import { validId } from "../validation/uuid";
 import { validateDeckName } from "../validation/deck";
 
 export type DeckRequest = { id: string; name: string };
@@ -7,8 +8,7 @@ export async function createDeck(
   value: unknown,
   insert: (deck: DeckRequest) => Promise<void | "conflict" | "uncertain">,
 ) {
-  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  if (typeof id !== "string" || !uuid.test(id)) return { error: "Invalid deck ID." };
+  if (!validId(id)) return { error: "Invalid deck ID." };
   const parsed = validateDeckName(typeof value === "string" ? value : "");
   if (parsed.name === undefined) return { error: parsed.error };
   try {
