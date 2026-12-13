@@ -4,7 +4,7 @@ import { useReducer, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { Card } from "../lib/server/cards";
 import type { assess } from "../app/study-actions";
-import { canGrade, startSession, study, type Grade } from "../lib/study";
+import { canGrade, scoreSession, startSession, study, type Grade } from "../lib/study";
 
 const action = "cursor-pointer rounded-lg px-4 py-4 font-semibold hover:brightness-90 disabled:opacity-60";
 
@@ -41,7 +41,7 @@ export function Study({ cards, save }: { cards: Card[]; save: typeof assess }) {
       </div>
     );
   }
-  if (!card) return <h2 role="status" className="mt-12 text-center text-3xl font-bold">Session Complete</h2>;
+  if (!card) return queue.length ? <Results deckId={queue[0].deck_id} outcomes={outcomes} /> : null;
   return (
     <section aria-label="Study">
       <p className="mt-3 text-muted tabular-nums" aria-live="polite">{outcomes.length + 1} of {queue.length}</p>
@@ -69,6 +69,31 @@ export function Study({ cards, save }: { cards: Card[]; save: typeof assess }) {
       {status === "failed" && (
         <p role="alert" className="mt-4 text-red-800">Couldn’t save. Choose your grade again to retry.</p>
       )}
+    </section>
+  );
+}
+
+function Results({ deckId, outcomes }: { deckId: string; outcomes: Grade[] }) {
+  const deckPath = "/decks/" + deckId;
+  const { totalStudied, correct, incorrect, accuracy } = scoreSession(outcomes);
+  return (
+    <section aria-labelledby="results" className="mx-auto mt-6 max-w-md">
+      <div role="status" className="rounded-xl border border-line bg-white p-5 sm:p-8">
+        <h2 id="results" className="text-center text-2xl font-bold sm:text-3xl">Session Complete</h2>
+        <dl className="mt-5 space-y-2 tabular-nums">
+          <div className="flex justify-between"><dt>Cards studied</dt><dd>{totalStudied}</dd></div>
+          <div className="flex justify-between"><dt>Correct</dt><dd>{correct}</dd></div>
+          <div className="flex justify-between"><dt>Incorrect</dt><dd>{incorrect}</dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-lg font-semibold">
+            <dt>Accuracy</dt><dd>{accuracy}%</dd>
+          </div>
+        </dl>
+      </div>
+      {/* Native navigation remounts the reducer and requests the dynamic page again. */}
+      <form method="get" action={deckPath + "/study"} className="mt-4 grid gap-3">
+        <button type="submit" className={action + " bg-accent text-white"}>Study Again</button>
+        <a href={deckPath} className={action + " border border-muted bg-white text-center"}>Back to Deck</a>
+      </form>
     </section>
   );
 }

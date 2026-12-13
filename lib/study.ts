@@ -1,6 +1,16 @@
 import type { Card } from "./server/cards";
 
 export type Grade = "got" | "missed";
+
+export function scoreSession(outcomes: readonly Grade[]) {
+  const totalStudied = outcomes.length;
+  const correct = outcomes.filter(grade => grade === "got").length;
+  const incorrect = totalStudied - correct;
+  // Multiply first so exact half percentages stay exact until rounding.
+  const accuracy = totalStudied ? Math.round(100 * correct / totalStudied) : 0;
+  return { totalStudied, correct, incorrect, accuracy };
+}
+
 type Session = {
   queue: Card[];
   outcomes: Grade[];

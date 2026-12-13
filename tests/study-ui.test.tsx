@@ -30,6 +30,10 @@ test("reveal before grading, keep the starting cards through refreshed props and
   await user.click(button("Show Answer"));
   await user.click(button("Got it"));
   expect(screen.getByText("Session Complete")).toBeTruthy();
+  expect(screen.getByText("50%")).toBeTruthy();
+  for (const [label, value] of [["Cards studied", "2"], ["Correct", "1"], ["Incorrect", "1"]]) {
+    expect(screen.getByText(label).nextElementSibling?.textContent).toBe(value);
+  }
   expect(save.mock.calls).toEqual([["deck", "a", 1, "missed"], ["deck", "b", 5, "got"]]);
 });
 
@@ -44,13 +48,17 @@ test("pending last card blocks both grades, failure allows manual retry with ans
   expect(button("Got it").disabled).toBe(true);
   expect(button("Missed it").disabled).toBe(true);
   expect(save).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Accuracy")).toBeNull();
   expect(screen.queryByText("Session Complete")).toBeNull();
   fail("failed");
   await screen.findByRole("alert");
+  expect(screen.queryByText("Accuracy")).toBeNull();
   expect(screen.getByText("Second")).toBeTruthy();
   expect(screen.getByText("1 of 1")).toBeTruthy();
   await user.click(button("Got it"));
   expect(save).toHaveBeenCalledTimes(2);
+  expect(screen.getByText("100%")).toBeTruthy();
+  expect(screen.getByText("Cards studied").nextElementSibling?.textContent).toBe("1");
   expect(screen.getByText("Session Complete")).toBeTruthy();
 });
 
@@ -65,6 +73,7 @@ test.each(["conflict", "uncertain", "lost"])("%s reloads without retry or credit
     await user.click(button("Got it"));
   }
   expect(refresh).toHaveBeenCalledOnce();
+  expect(screen.queryByText("Accuracy")).toBeNull();
   view.rerender(<Study cards={[{ ...card, box: 2 }, second]} save={save} />);
   expect(screen.getByRole("alert").textContent).toMatch(/confirm/i);
   expect(button("Start fresh")).toBeTruthy();

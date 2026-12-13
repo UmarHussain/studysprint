@@ -10,10 +10,52 @@ import { assess } from "../app/study-actions";
 vi.mock("../lib/server/supabase", () => ({ readDeck: vi.fn() }));
 vi.mock("../app/study-actions", () => ({ assess: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.resetAllMocks(); });
 const id = "3583c3b1-74c3-4a86-9f8a-692554cd8104";
 const params = Promise.resolve({ id });
 const deck = { id, name: "Biology" };
+
+test("Study Again requests the same study page and starts over with newly persisted cards", async () => {
+  const user = userEvent.setup();
+  const first = { deck_id: id, id: "a", front: "First", back: "Answer", box: 1, created_at: null };
+  const last = { ...first, id: "b", front: "Last", box: 5 };
+  vi.mocked(readDeck).mockResolvedValueOnce({ ...deck, cards: [first, last] })
+    .mockResolvedValueOnce({ ...deck, cards: [
+      { ...first, box: 2 }, { ...last, box: 1 }, { ...last, id: "c", front: "New" },
+    ] });
+  vi.mocked(assess).mockResolvedValue("saved");
+  async function grade(choice: string) {
+    await user.click(screen.getByText("Show Answer"));
+    await user.click(screen.getByText(choice));
+  }
+  render(await Page({ params }));
+  await grade("Got it");
+  expect(screen.queryByText("Accuracy")).toBeNull();
+  await grade("Missed it");
+  expect(screen.getByText("50%")).toBeTruthy();
+  const replay = screen.getByRole<HTMLButtonElement>("button", { name: "Study Again" });
+  expect(replay.form?.method).toBe("get");
+  expect(replay.form?.getAttribute("action")).toBe("/decks/" + id + "/study");
+  const submit = vi.fn((event: Event) => event.preventDefault());
+  replay.form!.addEventListener("submit", submit);
+  await user.click(replay);
+  expect(submit).toHaveBeenCalledOnce();
+  const results = screen.getByRole("region", { name: "Session Complete" });
+  expect(results.querySelector("a")?.getAttribute("href")).toBe("/decks/" + id);
+
+  // jsdom does not perform document navigations. Render the requested page anew.
+  cleanup();
+  render(await Page({ params }));
+  expect(screen.getByText("1 of 3")).toBeTruthy();
+  expect(screen.queryByText("Accuracy")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  for (const question of ["Last", "First", "New"]) {
+    expect(screen.getByText(question)).toBeTruthy();
+    expect(screen.queryByText("Answer")).toBeNull();
+    await grade("Got it");
+  }
+  expect(screen.getByText("100%")).toBeTruthy();
+});
 
 test("direct study URL for an empty deck offers no session", async () => {
   vi.mocked(readDeck).mockResolvedValue({ ...deck, cards: [] });

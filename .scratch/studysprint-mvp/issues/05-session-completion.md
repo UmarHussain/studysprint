@@ -1,7 +1,7 @@
 # 05: Session completion, scoring and replay
 
 Status: ready-for-agent
-Implementation status: Not started
+Implementation status: Completed
 Blocked by: 04
 User stories: 16, 21, 24, 25, 26, 27, 28, 29, 30, 31
 
@@ -17,11 +17,11 @@ Learners can review accurate results, start another round from current shared bo
 
 ## Acceptance criteria
 
-- [ ] Results appear only after the last confirmed save. Total studied equals correct plus incorrect. Failed, pending and unresolved writes receive no credit.
-- [ ] Study Again starts at the first card with a clean score and newly loaded box order, including previously missed cards.
-- [ ] Back to Deck opens the selected deck. Exit and refresh discard temporary progress while preserving saved boxes.
-- [ ] Results and navigation are accessible on mobile and by keyboard. No session scores or history are stored in Supabase.
-- [ ] All six mandatory tests and the complete manual smoke test pass.
+- [x] Results appear only after the last confirmed save. Total studied equals correct plus incorrect. Failed, pending and unresolved writes receive no credit.
+- [x] Study Again starts at the first card with a clean score and newly loaded box order, including previously missed cards.
+- [x] Back to Deck opens the selected deck. Exit and refresh discard temporary progress while preserving saved boxes.
+- [x] Results and navigation are accessible on mobile and by keyboard. No session scores or history are stored in Supabase.
+- [x] All six mandatory tests and the complete manual smoke test pass.
 
 ## Required tests
 
